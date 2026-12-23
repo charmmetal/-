@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>角色制卡 · 通天 TRPG</title>
+<meta name="description" content="《通天》半自动角色卡：属性调整值、生命值、神力、三防、近战伤害加成、魅力收益自动结算，可导出竖版 PNG 角色卡与 JSON 存档，并支持导入存档。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><span class="brand-cn">通天</span><span class="brand-en">TRPG</span></a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="展开导航">导航</button>
+    <nav class="nav" id="nav">
+      <a href="index.html">首页</a>
+      <a href="rules.html">规则书</a>
+      <a href="lineages.html">神脉</a>
+      <a href="spells.html">法表</a>
+      <a href="sheet.html" class="on">制卡</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <div class="crumb"><a href="index.html">首页</a> / 制卡</div>
+      <h1>角色制卡</h1>
+      <p class="sub">填写属性与装备，调整值、生命值、神力、三防、近战伤害加成与魅力收益会即时结算。卡面可导出为竖版 PNG，也可导出 JSON 存档，日后再导入继续修改。</p>
+    </div>
+
+    <div class="sheet-layout">
+      <aside class="sheet-side">
+        <h4>卡面章节</h4>
+        <a href="#s-base">基本信息</a>
+        <a href="#s-attr">基础属性</a>
+        <a href="#s-combat">战斗核心</a>
+        <a href="#s-charm">魅力收益</a>
+        <a href="#s-armor">护甲与装备</a>
+        <a href="#s-weapon">武器与熟练</a>
+        <a href="#s-skill">学识熟练度</a>
+        <a href="#s-relic">神遗器与饰品</a>
+        <a href="#s-calc">检定与伤害</a>
+        <a href="#s-passive">神脉能力</a>
+        <a href="#s-notes">背景与备注</a>
+        <div class="ops">
+          <button class="btn solid" id="btnPng" type="button">导出角色卡 PNG</button>
+          <button class="btn" id="btnJson" type="button">导出 JSON 存档</button>
+          <button class="btn ghost" id="btnImport" type="button">导入 JSON 存档</button>
+          <button class="btn ghost" id="btnClear" type="button">清空重填</button>
+          <input type="file" id="fileInput" accept=".json,application/json" hidden>
+        </div>
+        <p class="hint">PNG 为整张竖版长图，宽度 1000 像素、二倍分辨率输出。JSON 存档包含本页全部字段，导入时覆盖当前卡面。</p>
+      </aside>
+
+      <section class="sheet" id="sheetDoc">
+        <div class="sheet-head">
+          <h1>角色卡</h1>
+          <span class="en">Tongtian Character Sheet</span>
+          <span class="seal" id="seal">神阶九 觉醒者<br>Σ 2</span>
+          <p class="m-hint">护甲、武器等表格较宽，可左右滑动查看</p>
+        </div>
+
+        <!-- ===== 基本信息 ===== -->
+        <section class="sec" id="s-base">
+          <h2>基本信息<span class="r">神脉一经选择不可更换</span></h2>
+          <div class="row g4">
+            <div class="f"><label>角色名</label><input id="bName" placeholder="未命名"></div>
+            <div class="f"><label>玩家</label><input id="bPlayer" placeholder="玩家名"></div>
+            <div class="f"><label>年龄</label><input id="bAge" placeholder="18-24"></div>
+            <div class="f"><label>性别</label><input id="bGender" placeholder="男或女"></div>
+          </div>
+          <div class="row g4" style="margin-top:14px">
+            <div class="f"><label>神脉</label><select id="bLineage"></select></div>
+            <div class="f"><label>神阶</label><select id="bTier"></select></div>
+            <div class="f"><label>称谓</label><div class="static" id="dTitle">觉醒者</div></div>
+            <div class="f"><label>神阶值 Σ</label><div class="static" id="dSig">2</div></div>
+          </div>
+          <div class="row g4" style="margin-top:14px">
+            <div class="f"><label>晋升转脉</label><select id="bSwitch"></select></div>
+            <div class="f"><label>当前生效神脉</label><div class="static" id="dEffLineage">—</div></div>
+            <div class="f"><label>转脉状态</label><div class="static" id="dSwitchState">未转脉</div></div>
+            <div class="f"><label>相邻关系依据</label><div class="static" id="dAdjHint">—</div></div>
+          </div>
+          <p class="sub-note" id="adjNote">转脉只能在神阶五晋升神阶四时完成，须转入同神系相邻神脉；原文未列出相邻关系的奥林匹斯神脉，由引导者按神话亲缘或领域相近裁定。</p>
+          <div class="row g4" style="margin-top:14px">
+            <div class="f"><label>阵营</label><input id="bAlign" placeholder="/"></div>
+            <div class="f"><label>所属营</label><input id="bCamp" placeholder="混血营"></div>
+            <div class="f"><label>身高 / 体重</label><input id="bHeight" placeholder="正常范围即可"></div>
+            <div class="f"><label>身份背景</label><input id="bBg" placeholder="初入混血营的新生"></div>
+          </div>
+        </section>
+
+        <!-- ===== 基础属性 ===== -->
+        <section class="sec" id="s-attr">
+          <h2>基础属性<span class="r">调整值＝⌊(属性值−10)÷2⌋</span></h2>
+          <div class="stats" id="stats">
+            <div class="stat"><div class="k">力量</div><input type="number" id="aStr" value="12"><div class="v2" id="aStrM">0</div><div class="g3" id="aStrG">神脉 +0</div></div>
+            <div class="stat"><div class="k">敏捷</div><input type="number" id="aDex" value="10"><div class="v2" id="aDexM">0</div><div class="g3" id="aDexG">神脉 +0</div></div>
+            <div class="stat"><div class="k">体质</div><input type="number" id="aCon" value="12"><div class="v2" id="aConM">0</div><div class="g3" id="aConG">神脉 +0</div></div>
+            <div class="stat"><div class="k">智力</div><input type="number" id="aInt" value="10"><div class="v2" id="aIntM">0</div><div class="g3" id="aIntG">神脉 +0</div></div>
+            <div class="stat"><div class="k">感知</div><input type="number" id="aPer" value="11"><div class="v2" id="aPerM">0</div><div class="g3" id="aPerG">神脉 +0</div></div>
+            <div class="stat"><div class="k">魅力</div><input type="number" id="aCha" value="10"><div class="v2" id="aChaM">0</div><div class="g3" id="aChaG">神脉 +0</div></div>
+            <div class="stat"><div class="k">幸运</div><input type="number" id="aLuk" value="10"><div class="v2" id="aLukM">0</div><div class="g3" id="aLukG">神脉 +0</div></div>
+          </div>
+          <p class="sub-note">基准值 10，低于 10 承受属性减值，高于 10 获得属性增益；每 ±2 点对应检定 ±1。也可改用“每项 4d5 舍弃最小值”生成开局属性。</p>
+        </section>
+
+        <!-- ===== 战斗核心 ===== -->
+        <section class="sec" id="s-combat">
+          <h2>战斗核心<span class="r">生命、神力、三防、移速按神脉条文自动结算</span></h2>
+          <div class="derived">
+            <div class="dv"><div class="k">生命值 HP</div><div class="v" id="dHp">14</div><div class="n" id="dHpN">体质 ＋ (体质−10) ＋ 额外增益</div></div>
+            <div class="dv"><div class="k">神力值</div><div class="v" id="dPow">0</div><div class="n" id="dPowN">按神脉被动计算</div></div>
+            <div class="dv"><div class="k">固化神力</div><div class="v"><input type="number" id="pLocked" value="0" style="font-family:var(--serif);font-size:20px;border:0;background:transparent;width:100%;outline:none;padding:0"></div><div class="n">被能力锁定的神力</div></div>
+            <div class="dv"><div class="k">可用神力</div><div class="v" id="dUsable">0</div><div class="n">神力值 − 固化神力</div></div>
+            <div class="dv"><div class="k">基础防御</div><div class="v" id="dBaseDef">5</div><div class="n">按神阶查表</div></div>
+            <div class="dv"><div class="k">物理防御</div><div class="v" id="dPhys">6</div><div class="n" id="dPhysN">基础＋护甲＋敏捷＋被动</div></div>
+            <div class="dv"><div class="k">魔法防御</div><div class="v" id="dMag">6</div><div class="n" id="dMagN">基础＋护甲＋体质＋被动</div></div>
+            <div class="dv"><div class="k">精神防御</div><div class="v" id="dSpi">5</div><div class="n" id="dSpiN">基础＋护甲＋感知＋被动</div></div>
+            <div class="dv"><div class="k">近战伤害加成</div><div class="v" id="dMelee">+1</div><div class="n" id="dMeleeN">按力量查表，超出神阶上限部分自动转化</div></div>
+            <div class="dv"><div class="k">移速</div><div class="v" id="dMove">6</div><div class="n" id="dMoveN">基础 6 ＋ 神脉 0</div></div>
+            <div class="dv"><div class="k">SAN 值</div><div class="v" id="dSan">42</div><div class="n">感知×2 ＋ 智力×2</div></div>
+            <div class="dv"><div class="k">额外 HP 增益</div><div class="v"><input type="number" id="xHp" value="0" style="font-family:var(--serif);font-size:20px;border:0;background:transparent;width:100%;outline:none;padding:0"></div><div class="n">神阶晋升、装备与临时效果</div></div>
+          </div>
+
+          <div class="row g4" style="margin-top:18px">
+            <div class="f"><label>神力量公式 · 属性</label>
+              <select id="pAttr">
+                <option value="str">力量</option><option value="dex">敏捷</option><option value="con">体质</option>
+                <option value="int" selected>智力</option><option value="per">感知</option>
+                <option value="cha">魅力</option><option value="luk">幸运</option>
+              </select>
+            </div>
+            <div class="f"><label>系数</label><input type="number" id="pMult" value="3" step="1"></div>
+            <div class="f"><label>是否乘以 Σ</label>
+              <label class="inline-chk" style="padding-top:8px"><input type="checkbox" id="pPerSigma" checked> 按 ×Σ 计算</label>
+            </div>
+            <div class="f"><label>固定加值</label><input type="number" id="pFixed" value="0"></div>
+          </div>
+          <div class="row g4" style="margin-top:14px">
+            <div class="f"><label>被动物理防御</label><input type="number" id="dPPhys" value="0"></div>
+            <div class="f"><label>被动魔法防御</label><input type="number" id="dPMag" value="0"></div>
+            <div class="f"><label>被动精神防御</label><input type="number" id="dPSpi" value="0"></div>
+            <div class="f"><label>基础移速</label><input type="number" id="xMove" value="6"></div>
+            <div class="f"><label>神脉属性增益</label>
+              <label class="inline-chk" style="padding-top:8px"><input type="checkbox" id="useGain" checked> 计入属性总值</label>
+            </div>
+            <div class="f"><label>神脉累计增益</label><div class="static" id="dGain">无</div></div>
+            <div class="f"><label>默认命中属性</label>
+              <select id="hitAttr">
+                <option value="str">力量</option><option value="dex" selected>敏捷</option><option value="con">体质</option>
+                <option value="int">智力</option><option value="per">感知</option><option value="cha">魅力</option>
+              </select>
+            </div>
+          </div>
+          <p class="sub-note" id="condNote" hidden></p>
+          <p class="sub-note">属性总值、生命值、神力值、三防、移速与近战加值均按当前生效神脉的逐阶条文自动结算：属性取“基础属性变化”的累计，生命取“HP 上限”加值，三防按本脉指定的属性计算，移速取条文中的移速加成，近战按本脉指定的属性查表。转脉时神阶九至神阶五沿用初始神脉，神阶四及以下换用相邻神脉。带条件前提的加值不自动计入，会在下方单独列出。</p>
+        </section>
+
+        <!-- ===== 魅力收益 ===== -->
+        <section class="sec" id="s-charm">
+          <h2>魅力特殊收益<span class="r">大失败（自然 1）不适用</span></h2>
+          <div class="derived">
+            <div class="dv"><div class="k">非战斗优势骰 / 模组</div><div class="v" id="dCharmN">2</div><div class="n">每 5 点魅力 1 个</div></div>
+            <div class="dv"><div class="k">战斗优势骰 / 场</div><div class="v" id="dCharmC">1</div><div class="n">每 10 点魅力 1 个</div></div>
+            <div class="dv"><div class="k">高魅力社交追加</div><div class="v" id="dCharmH">否</div><div class="n">魅力 ≥ 20 时，社交检定 ≤10 追 1 优势骰</div></div>
+            <div class="dv"><div class="k">代币奖励加成</div><div class="v" id="dCharmT">0%</div><div class="n">(魅力−10)%，上限 15%</div></div>
+          </div>
+        </section>
+
+        <!-- ===== 护甲 ===== -->
+        <section class="sec" id="s-armor">
+          <h2>护甲与装备<span class="r">头 / 胸背各 1，臂 / 腿各 2</span></h2>
+          <table class="paper" id="armorTable">
+            <thead><tr>
+              <th style="width:78px">部位</th><th>名称</th>
+              <th style="width:62px">物防</th><th style="width:62px">魔防</th><th style="width:62px">精防</th>
+              <th style="width:62px">命中</th><th style="width:62px">伤害</th>
+            </tr></thead>
+            <tbody id="armorBody"></tbody>
+            <tfoot><tr>
+              <td class="sum">合计</td><td class="sum" id="armorNote">计入防御取前 3 件</td>
+              <td class="sum" id="sumPhys">0</td><td class="sum" id="sumMag">0</td><td class="sum" id="sumSpi">0</td>
+              <td class="sum" id="sumHit">0</td><td class="sum" id="sumDmg">0</td>
+            </tr></tfoot>
+          </table>
+          <p class="sub-note">
+            <label class="inline-chk"><input type="checkbox" id="armorCap" checked> 同一项防御加成最多从 3 件护甲累计</label>
+            　来自护甲的命中与伤害加值照常累加。神库护甲可适配任意部位。
+          </p>
+        </section>
+
+        <!-- ===== 武器 ===== -->
+        <section class="sec" id="s-weapon">
+          <h2>武器与熟练<span class="r">命中加值＝属性调整＋熟练度＋武器</span></h2>
+          <table class="paper">
+            <thead><tr>
+              <th style="width:70px">位置</th><th>名称</th><th style="width:80px">基础伤害</th>
+              <th style="width:76px">属性</th>
+              <th style="width:56px">命中</th><th style="width:56px">伤害</th>
+              <th style="width:80px">类型</th><th style="width:96px">熟练等级</th>
+              <th style="width:92px">命中加值</th><th style="width:92px">伤害期望</th>
+            </tr></thead>
+            <tbody id="weaponBody"></tbody>
+          </table>
+          <p class="sub-note">基础伤害按骰面填写，如 1d6+2、2d4、Σd6 记为 1d6+0（Σ 类加值请在“固定加值”或伤害期望处自行修正）。类型选“近战”时自动计入近战伤害加成；远程与法术不计入。</p>
+
+          <table class="paper" style="margin-top:16px">
+            <thead><tr><th style="width:120px">武器熟练等级</th><th style="width:110px">熟练度</th><th style="width:80px">命中</th><th style="width:80px">伤害</th><th>备注</th></tr></thead>
+            <tbody>
+              <tr><td>初学乍练</td><td>0 / 5</td><td class="c">−4</td><td class="c">−2</td><td>角色初始默认等级</td></tr>
+              <tr><td>初窥门径</td><td>0 / 10</td><td class="c">−2</td><td class="c">−1</td><td>每次成功造成伤害或恢复生命，熟练度 +1</td></tr>
+              <tr><td>略有小成</td><td>0 / 20</td><td class="c">0</td><td class="c">0</td><td>新手礼包可自选一项至此</td></tr>
+              <tr><td>登堂入室</td><td>0 / 30</td><td class="c">+1</td><td class="c">0</td><td>同类型换武器后熟练度为原最高 −30 点</td></tr>
+              <tr><td>融会贯通</td><td>0 / 50</td><td class="c">+1</td><td class="c">+1</td><td>治疗类法术按等量增益换算</td></tr>
+              <tr><td>炉火纯青</td><td>0 / 80</td><td class="c">+2</td><td class="c">+1</td><td>专项训练可在副本内推进</td></tr>
+              <tr><td>登峰造极</td><td>0 / 120</td><td class="c">+2</td><td class="c">+2</td><td>—</td></tr>
+              <tr><td>返璞归真</td><td>—</td><td class="c">+3</td><td class="c">+3</td><td>最高等级</td></tr>
+            </tbody>
+          </table>
+        </section>
+
+        <!-- ===== 学识 ===== -->
+        <section class="sec" id="s-skill">
+          <h2>学识熟练度<span class="r">新手礼包自选 2 项至“似懂非懂”</span></h2>
+          <table class="paper">
+            <thead><tr><th style="width:50%">学识</th><th style="width:32%">熟练等级</th><th>检定加值</th></tr></thead>
+            <tbody id="skillBody"></tbody>
+          </table>
+        </section>
+
+        <!-- ===== 神遗器与饰品 ===== -->
+        <section class="sec" id="s-relic">
+          <h2>神遗器与饰品<span class="r">神遗器限 2 件，不可存入背包</span></h2>
+          <table class="paper">
+            <thead><tr><th style="width:60px">序号</th><th style="width:22%">名称</th><th>神性能力</th><th style="width:28%">负面效果</th></tr></thead>
+            <tbody id="relicBody"></tbody>
+          </table>
+          <table class="paper" style="margin-top:14px">
+            <thead><tr><th style="width:60px">栏位</th><th style="width:22%">名称</th><th>效果</th><th style="width:28%">负面效果</th></tr></thead>
+            <tbody id="trinketBody"></tbody>
+          </table>
+          <p class="sub-note">饰品 4 栏位，仅在栏位中生效；附带被动负面效果的饰品须在模组开始时声明装备。背包为“赫尔墨斯之袋”，容量无限，神遗器不可存入。</p>
+        </section>
+
+        <!-- ===== 检定 ===== -->
+        <section class="sec" id="s-calc">
+          <h2>检定与伤害速算<span class="r">总值 &gt; 难度即成功</span></h2>
+          <div class="calc">
+            <div class="f"><label>d20 骰面</label><input type="number" id="cD20" value="10" min="1" max="20"></div>
+            <div class="f"><label>属性</label><select id="cAttr">
+              <option value="str">力量</option><option value="dex">敏捷</option><option value="con">体质</option>
+              <option value="int">智力</option><option value="per">感知</option><option value="cha">魅力</option>
+              <option value="luk">幸运</option></select></div>
+            <div class="f"><label>熟练度加值</label><input type="number" id="cProf" value="0"></div>
+            <div class="f"><label>其他加值</label><input type="number" id="cOther" value="0"></div>
+            <div class="f"><label>难度等级 DC</label><input type="number" id="cDC" value="15"></div>
+            <div class="f"><label>&nbsp;</label><div class="static" id="cTotal">10</div></div>
+          </div>
+          <div class="calc-out"><span>判定</span><b id="cResult">失败</b><span id="cDetail">总值 10 ≤ 难度 15</span></div>
+
+          <div class="calc" style="margin-top:20px">
+            <div class="f"><label>武器骰数</label><input type="number" id="gN" value="1" min="1"></div>
+            <div class="f"><label>骰面</label><input type="number" id="gDie" value="6" min="2"></div>
+            <div class="f"><label>固定加值</label><input type="number" id="gFix" value="0"></div>
+            <div class="f"><label>熟练度伤害</label><input type="number" id="gProf" value="0"></div>
+            <div class="f"><label>其他加值</label><input type="number" id="gOther" value="0"></div>
+            <div class="f"><label>&nbsp;</label><div class="static" id="gOut">4.5</div></div>
+          </div>
+          <div class="calc-out"><span>期望伤害</span><b id="gResult">4.5</b><span id="gDetail">骰数×(骰面+1)/2 ＋ 固定与加值；暴击按 1.5 倍另计</span></div>
+        </section>
+
+        <!-- ===== 被动记录 ===== -->
+        <section class="sec" id="s-passive">
+          <h2>已有神脉能力<span class="r">按神阶累计，不随属性改动变化</span></h2>
+          <div class="ability-list" id="abilityList"></div>
+          <div class="f" style="margin-top:18px">
+            <label>补充备注（原样写入 PNG）</label>
+            <textarea id="passiveText" rows="3" placeholder="本场模组的临时增益、神术选择、引导者裁定等" style="width:100%;border:1px solid var(--line);background:var(--paper-2);padding:12px 14px;font-family:var(--sans);font-size:13.4px;line-height:1.9;color:var(--ink);outline:none;resize:vertical"></textarea>
+          </div>
+        </section>
+
+        <!-- ===== 备注 ===== -->
+        <section class="sec" id="s-notes" style="margin-bottom:0">
+          <h2>背景与备注<span class="r">代币、物品、人际关系、剧情钩子</span></h2>
+          <textarea id="notes" rows="6" style="width:100%;border:1px solid var(--line);background:var(--paper-2);padding:12px 14px;font-family:var(--sans);font-size:13.4px;line-height:1.9;color:var(--ink);outline:none;resize:vertical" placeholder="代币：1000　　背包：赫尔墨斯之袋（无限）"></textarea>
+        </section>
+      </section>
+
+    </div>
+    <section class="ref-block">
+      <h3>结算参数表</h3>
+      <div class="ref-grid">
+        <table class="paper">
+        <thead><tr><th style="width:70px">神阶数</th><th>称谓</th><th style="width:60px">Σ</th><th style="width:88px">基础防御</th><th style="width:88px">力量上限</th></tr></thead>
+        <tbody>
+          <tr><td>九</td><td>觉醒者</td><td>2</td><td>5</td><td>18</td></tr>
+          <tr><td>八</td><td>受训者</td><td>3</td><td>4</td><td>18</td></tr>
+          <tr><td>七</td><td>历战者</td><td>4</td><td>3</td><td>20</td></tr>
+          <tr><td>六</td><td>精英</td><td>5</td><td>0</td><td>24</td></tr>
+          <tr><td>五</td><td>半神英雄</td><td>6</td><td>0</td><td>28</td></tr>
+          <tr><td>四至零</td><td>神裔至神明</td><td>7–11</td><td>0</td><td>无上限</td></tr>
+        </tbody>
+        </table>
+        <table class="paper">
+        <thead><tr><th>体积</th><th>基础 HP</th><th>占格</th></tr></thead>
+        <tbody>
+          <tr><td>微型</td><td>1</td><td>0.5</td></tr>
+          <tr><td>极小型</td><td>2d2</td><td>0.5</td></tr>
+          <tr><td>小型</td><td>5</td><td>0.5</td></tr>
+          <tr><td>中小型</td><td>7</td><td>1</td></tr>
+          <tr><td>中型</td><td>10</td><td>1</td></tr>
+          <tr><td>中大型</td><td>15</td><td>1</td></tr>
+          <tr><td>大型</td><td>40</td><td>4</td></tr>
+          <tr><td>超大型</td><td>90+</td><td>9+</td></tr>
+        </tbody>
+        </table>
+      </div>
+      <p class="sub-note">近战伤害加成只由力量决定，超出本阶力量上限的部分按规则折算为骰面下调与固定值上调，卡面已自动处理；若引导者另有裁定，以桌上裁定为准。体积分级用于附属单位与 NPC 估算。</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span class="brand-cn">通天</span>
+    <span>卡面结构参照《通天 TRPG 自动角色卡》整理，数值规则以规则书为准</span>
+    <nav><a href="index.html">首页</a><a href="rules.html">规则书</a><a href="lineages.html">神脉</a><a href="spells.html">法表</a></nav>
+  </div>
+</footer>
+
+<script src="assets/js/data-lineages.js"></script>
+<script src="assets/js/sheet.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
