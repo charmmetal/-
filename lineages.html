@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>神脉详解 · 通天 TRPG</title>
+<meta name="description" content="《通天》神脉详解：奥林匹斯二十四条神脉，神阶九至神阶零的被动、主动、登神仪式、神话形态与神域。">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <a class="brand" href="index.html"><span class="brand-cn">通天</span><span class="brand-en">TRPG</span></a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-label="展开导航">导航</button>
+    <nav class="nav" id="nav">
+      <a href="index.html">首页</a>
+      <a href="rules.html">规则书</a>
+      <a href="lineages.html" class="on">神脉</a>
+      <a href="spells.html">法表</a>
+      <a href="sheet.html">制卡</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="page-head">
+      <div class="crumb"><a href="index.html">首页</a> / 神脉</div>
+      <h1>神脉详解</h1>
+      <p class="sub">神脉即角色的职业，代表其继承自哪位神明或何种神性本源，一经选择不可更换。每条神脉自神阶九“觉醒者”起始，逐阶展开被动与主动能力；神阶四起进入登神阶段，须完成对应的登神仪式。</p>
+    </div>
+
+    <div class="filter-bar" id="sysBar"></div>
+    <div class="toolbar">
+      <div class="search">
+        <span class="k">检索</span>
+        <input id="q" type="search" placeholder="检索神脉名或能力文本，如 雷霆、治疗、隐匿、神力=" autocomplete="off">
+      </div>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="lineage-grid" id="grid"></div>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <span class="brand-cn">通天</span>
+    <span>神脉条文依据《通天》规则书附录整理</span>
+    <nav><a href="index.html">首页</a><a href="rules.html">规则书</a><a href="spells.html">法表</a><a href="sheet.html">制卡</a></nav>
+  </div>
+</footer>
+
+<script src="assets/js/data-lineages.js"></script>
+<script src="assets/js/lineages.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
