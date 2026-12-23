@@ -479,21 +479,217 @@
     else { $('pMult').value = 0; }
   }
 
+  /* ---------------- 已掌握神术 ---------------- */
+  var SPELLS = window.TT_SPELLS || [];
+  var SP_TIERS = ['神阶八', '神阶七', '神阶六', '神阶五', '神阶四', '神阶三'];
+  var SRC_LABEL = { init: '初始神脉', sw: '转脉神脉', custom: '自定' };
+  var DOMAIN_MAP = {
+    '雷霆': '雷霆·王权·天象', '风暴': '雷霆·王权·天象', '天空': '雷霆·王权·天象', '气象': '雷霆·王权·天象',
+    '天象': '雷霆·王权·天象', '王权': '雷霆·王权·天象', '苍穹': '雷霆·王权·天象',
+    '战争': '战争·勇武', '勇武': '战争·勇武',
+    '弓猎': '狩猎·月亮', '荒野': '狩猎·月亮', '狩猎': '狩猎·月亮', '月亮': '狩猎·月亮',
+    '时间': '信使·时间', '信使': '信使·时间',
+    '空间': '旅者·空间', '旅者': '旅者·空间', '旅途': '旅者·空间', '通行': '旅者·空间',
+    '谋略': '谋略', '智慧': '谋略', '誓言': '光明·秩序',
+    '心灵': '睡梦·幻象', '幻象': '睡梦·幻象', '梦境': '睡梦·幻象', '睡梦': '睡梦·幻象', '混乱': '睡梦·幻象',
+    '秩序': '光明·秩序', '律法': '光明·秩序', '光明': '光明·秩序',
+    '大地': '农业·医疗·丰饶', '丰饶': '农业·医疗·丰饶', '生命': '农业·医疗·丰饶', '医药': '农业·医疗·丰饶',
+    '治愈': '农业·医疗·丰饶', '自然': '农业·医疗·丰饶', '农业': '农业·医疗·丰饶',
+    '海洋': '海洋·地震', '航海': '海洋·地震', '地震': '海洋·地震', '潮汐': '海洋·地震',
+    '火焰': '火山·工匠', '火山': '火山·工匠', '技艺': '火山·工匠', '构筑': '火山·工匠',
+    '工匠': '火山·工匠', '锻造': '火山·工匠',
+    '死亡': '冥界·死亡', '黑暗': '冥界·死亡', '冥界': '冥界·死亡', '灵体': '冥界·死亡', '诅咒': '冥界·死亡',
+    '爱欲': '爱欲·美', '美': '爱欲·美'
+  };
+  var SEL_SP = [];
+  var spGrantKey = '';
+  var spGroupSel = $('spGroup'), spTierSel = $('spTier'), spSrcSel = $('spSrc');
+  var spList = $('spList'), spChosen = $('spChosen'), spGrant = $('spGrant'), spCount = $('spCount');
+
+  function spellGroups() { return SPELLS.map(function (c) { return c.name; }); }
+  function spellCat(name) {
+    for (var i = 0; i < SPELLS.length; i++) if (SPELLS[i].name === name) return SPELLS[i];
+    return null;
+  }
+  function spellGrants() {
+    var out = [], seen = {};
+    abilityEntries().forEach(function (en) {
+      en.obj.lines.forEach(function (raw) {
+        var t = cleanLine(raw);
+        if (t.indexOf('神术') < 0) return;
+        var m = t.match(/(?:学习|掌握)([^，。；、]{1,20}?)领域神术/);
+        var ritual = t.indexOf('仪式神术') >= 0;
+        if (!m && !ritual) return;
+        var groups = [];
+        if (m) {
+          m[1].split(/[与和、]/).forEach(function (w) {
+            w = w.replace(/^(学习|掌握)/, '').replace(/领域$/, '');
+            var g = DOMAIN_MAP[w];
+            if (!g) {
+              Object.keys(DOMAIN_MAP).forEach(function (k) { if (!g && w.indexOf(k) >= 0) g = DOMAIN_MAP[k]; });
+            }
+            if (g && groups.indexOf(g) < 0) groups.push(g);
+          });
+        }
+        var cnt = (t.match(/初始[^）)]{0,24}/) || [''])[0].replace(/[（）)]/g, '');
+        var key = en.lineage + '|' + en.tier + '|' + groups.join(',') + '|' + ritual;
+        if (seen[key]) return;
+        seen[key] = 1;
+        out.push({ tier: en.tier, lineage: en.lineage, sw: en.from === 'sw', groups: groups, ritual: ritual, note: cnt });
+      });
+    });
+    return out;
+  }
+  function spellAccess() {
+    var a = { init: {}, sw: {} };
+    spellGrants().forEach(function (g) {
+      var bucket = g.sw ? 'sw' : 'init';
+      (g.groups || []).forEach(function (n) { a[bucket][n] = true; });
+    });
+    return a;
+  }
+  function spHas(name, group, tier) {
+    return SEL_SP.some(function (x) { return x.name === name && x.group === group && x.tier === tier; });
+  }
+  function spAdd(o) {
+    if (spHas(o.name, o.group, o.tier)) return;
+    if (SEL_SP.length >= 60) { toast('已掌握神术最多录入 60 条'); return; }
+    SEL_SP.push(o);
+    renderChosen(); renderSpellList(); paint();
+  }
+  function spRemove(i) {
+    SEL_SP.splice(i, 1);
+    renderChosen(); renderSpellList(); paint();
+  }
+  function renderSpellGrants() {
+    var access = spellAccess(), e = effective();
+    var cur = spGroupSel.value;
+    var groups = spellGroups();
+    spGroupSel.innerHTML = groups.map(function (n) {
+      var mark = access.init[n] || access.sw[n] ? '　· 条文提及' : '';
+      return '<option value="' + esc(n) + '">' + esc(n) + mark + '</option>';
+    }).join('');
+    var key = e.init + '|' + e.sw + '|' + e.tier;
+    var list = groups.filter(function (n) { return access.init[n] || access.sw[n]; });
+    if (spGrantKey !== key) {
+      spGrantKey = key;
+      if (list.length && (!cur || !(access.init[cur] || access.sw[cur]))) cur = list[0];
+    }
+    spGroupSel.value = groups.indexOf(cur) >= 0 ? cur : (groups[0] || '');
+
+    spTierSel.innerHTML = SP_TIERS.map(function (t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
+    if (!spTierSel.value) spTierSel.value = SP_TIERS[0];
+
+    var swOpt = spSrcSel.options[1];
+    if (swOpt) {
+      swOpt.disabled = !e.canSwitch;
+      swOpt.textContent = e.canSwitch ? '转脉神脉（' + e.sw + '）' : '转脉神脉（神阶四起可用）';
+    }
+    if (!e.canSwitch && spSrcSel.value === 'sw') spSrcSel.value = 'init';
+
+    var grants = spellGrants();
+    var swGranted = grants.some(function (g) { return g.sw; });
+    var head = '<span class="g-line"><b>当前可习得范围</b>　' +
+      (e.canSwitch ? '神阶九至五按 ' + e.init + '，神阶四及以下按 ' + e.sw : '按 ' + (e.init || '—') + ' 至神阶' + CN[e.tier]) + '</span>';
+    if (!grants.length) {
+      spGrant.innerHTML = head + '<span class="g-line g-none">条文中未见神术习得条目，可在下方按领域直接录入。</span>';
+      return;
+    }
+    spGrant.innerHTML = head + (e.canSwitch && !swGranted
+      ? '<span class="g-line g-none">转脉神脉在神阶四及以下条文中未见神术习得条目，新学神术按领域直接录入。</span>' : '') +
+      grants.map(function (g) {
+      var what = g.groups.length ? g.groups.join('、') : '仪式神术';
+      return '<span class="g-line">神阶' + CN[g.tier] + '　' + esc(g.lineage) + (g.sw ? '（转脉）' : '') +
+        '：<b>' + esc(what) + '</b>' + (g.note ? '，' + esc(g.note) : '') + '</span>';
+    }).join('');
+  }
+  function renderSpellList() {
+    var cat = spellCat(spGroupSel.value), tier = spTierSel.value;
+    if (!cat || !cat.tiers[tier] || !cat.tiers[tier].length) {
+      spList.innerHTML = '<p class="sp-empty">该领域在本神阶没有条目。</p>';
+      return;
+    }
+    spList.innerHTML = cat.tiers[tier].map(function (sp) {
+      var on = spHas(sp.name, cat.name, tier);
+      return '<label class="sp-row' + (on ? ' on' : '') + '" data-n="' + esc(sp.name) + '">' +
+        '<input type="checkbox"' + (on ? ' checked' : '') + '>' +
+        '<span class="sp-nm">' + esc(sp.name) + '</span>' +
+        '<span class="sp-tx">' + esc(sp.text) + '</span></label>';
+    }).join('');
+  }
+  function renderChosen() {
+    var total = SEL_SP.length;
+    spCount.textContent = total ? '已录入 ' + total + ' 条' : '未录入';
+    if (!total) {
+      spChosen.innerHTML = '<p class="sp-empty">尚未录入神术。在上方选领域与神阶，点条目即可加入。</p>';
+      return;
+    }
+    var order = ['init', 'sw', 'custom'];
+    spChosen.innerHTML = order.map(function (k) {
+      var idx = [];
+      SEL_SP.forEach(function (x, i) { if ((x.src || 'custom') === k) idx.push(i); });
+      if (!idx.length) return '';
+      return '<div class="sp-grp"><div class="sp-grp-h">' + SRC_LABEL[k] + '</div>' +
+        idx.map(function (i) {
+          var x = SEL_SP[i];
+          return '<div class="sp-item"><span class="n">' + esc(x.name) + '</span>' +
+            '<span class="m">' + esc(x.tier || '—') + '　' + esc(x.group || '—') + '</span>' +
+            '<input class="cost" data-i="' + i + '" value="' + esc(x.cost || '') + '" placeholder="神力消耗">' +
+            '<button type="button" data-rm="' + i + '">移除</button></div>';
+        }).join('') + '</div>';
+    }).join('');
+  }
+  function renderSpells() { renderSpellGrants(); renderSpellList(); renderChosen(); }
+
+  spGroupSel.addEventListener('change', renderSpellList);
+  spTierSel.addEventListener('change', renderSpellList);
+  spSrcSel.addEventListener('change', function () { if (spSrcSel.value === 'sw' && !effective().canSwitch) spSrcSel.value = 'init'; });
+  spList.addEventListener('click', function (ev) {
+    var row = ev.target.closest('.sp-row');
+    if (!row) return;
+    var name = row.getAttribute('data-n'), group = spGroupSel.value, tier = spTierSel.value;
+    if (spHas(name, group, tier)) {
+      for (var i = 0; i < SEL_SP.length; i++) {
+        if (SEL_SP[i].name === name && SEL_SP[i].group === group && SEL_SP[i].tier === tier) { SEL_SP.splice(i, 1); break; }
+      }
+    } else {
+      SEL_SP.push({ name: name, group: group, tier: tier, cost: '', src: spSrcSel.value });
+    }
+    renderChosen(); renderSpellList(); paint();
+  });
+  spChosen.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (!t.classList.contains('cost')) return;
+    var i = parseInt(t.getAttribute('data-i'), 10);
+    if (SEL_SP[i]) { SEL_SP[i].cost = t.value; paint(); }
+  });
+  spChosen.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-rm]');
+    if (!b) return;
+    spRemove(parseInt(b.getAttribute('data-rm'), 10));
+  });
+  $('spAddCustom').addEventListener('click', function () {
+    var nm = str('spCustomName');
+    if (!nm) { toast('请先填写神术名'); return; }
+    spAdd({ name: nm, group: spGroupSel.value, tier: spTierSel.value, cost: str('spCustomCost'), src: 'custom' });
+    $('spCustomName').value = ''; $('spCustomCost').value = '';
+  });
+
   /* ---------------- 事件 ---------------- */
   var inputs = document.querySelectorAll('#sheetDoc input, #sheetDoc select, #sheetDoc textarea');
   [].forEach.call(inputs, function (el) {
     el.addEventListener('input', paint);
     el.addEventListener('change', paint);
   });
-  sel.addEventListener('change', function () { refreshSwitchOptions(); syncLineage(); renderAbilities(); paint(); });
-  swSel.addEventListener('change', function () { syncLineage(); renderAbilities(); paint(); });
-  tierSel.addEventListener('change', function () { syncLineage(); renderAbilities(); paint(); });
+  sel.addEventListener('change', function () { refreshSwitchOptions(); syncLineage(); renderAbilities(); renderSpells(); paint(); });
+  swSel.addEventListener('change', function () { syncLineage(); renderAbilities(); renderSpells(); paint(); });
+  tierSel.addEventListener('change', function () { syncLineage(); renderAbilities(); renderSpells(); paint(); });
 
   /* ---------------- 存档 ---------------- */
   function getState() {
     var s = {
       meta: { app: 'tongtian-trpg', version: 1, savedAt: new Date().toISOString() },
-      base: {}, attrs: {}, combat: {}, armor: [], weapons: [], skills: {}, relics: [], trinkets: [],
+      base: {}, attrs: {}, combat: {}, armor: [], weapons: [], skills: {}, relics: [], trinkets: [], spells: [],
       passive: $('passiveText').value, notes: $('notes').value
     };
     ['bName', 'bPlayer', 'bAge', 'bGender', 'bLineage', 'bTier', 'bSwitch', 'bAlign', 'bCamp', 'bHeight', 'bBg'].forEach(function (k) { s.base[k] = $(k).value; });
@@ -518,6 +714,7 @@
     SKILLS.forEach(function (n, i) { s.skills[n] = $('sk' + i).value; });
     [0, 1].forEach(function (i) { s.relics.push({ name: str('rl' + i + '_name'), pow: str('rl' + i + '_pow'), curse: str('rl' + i + '_curse') }); });
     [0, 1, 2, 3].forEach(function (i) { s.trinkets.push({ name: str('tk' + i + '_name'), eff: str('tk' + i + '_eff'), curse: str('tk' + i + '_curse') }); });
+    s.spells = SEL_SP.map(function (x) { return { name: x.name, group: x.group, tier: x.tier, cost: x.cost || '', src: x.src || 'custom' }; });
     s.calc = { d20: $('cD20').value, attr: $('cAttr').value, prof: $('cProf').value, other: $('cOther').value, dc: $('cDC').value };
     return s;
   }
@@ -560,10 +757,13 @@
       if (i > 3) return;
       $('tk' + i + '_name').value = r.name || ''; $('tk' + i + '_eff').value = r.eff || ''; $('tk' + i + '_curse').value = r.curse || '';
     });
+    SEL_SP = (s.spells || []).filter(function (x) { return x && x.name; }).slice(0, 60).map(function (x) {
+      return { name: String(x.name), group: x.group || '', tier: x.tier || '', cost: x.cost || '', src: SRC_LABEL[x.src] ? x.src : 'custom' };
+    });
     if (s.passive != null) $('passiveText').value = s.passive;
     if (s.notes != null) $('notes').value = s.notes;
     if (s.calc) Object.keys(s.calc).forEach(function (k) { if ($(k)) $(k).value = s.calc[k]; });
-    abKey = ''; syncLineage(); renderAbilities(); paint();
+    abKey = ''; syncLineage(); renderAbilities(); renderSpells(); paint();
   }
 
   function download(blob, name) {
@@ -604,7 +804,7 @@
     var blank = getState();
     blank.base = { bName: '', bPlayer: '', bAge: '', bGender: '', bSwitch: '', bAlign: '', bCamp: '', bHeight: '', bBg: '' };
     blank.attrs = { str: 10, dex: 10, con: 10, int: 10, per: 10, cha: 10, luk: 10 };
-    blank.armor = []; blank.weapons = []; blank.skills = {}; blank.relics = []; blank.trinkets = [];
+    blank.armor = []; blank.weapons = []; blank.skills = {}; blank.relics = []; blank.trinkets = []; blank.spells = [];
     blank.passive = ''; blank.notes = '';
     applyState(blank);
     paint();
@@ -854,6 +1054,18 @@
     }).join('\n');
     if ($('passiveText').value.trim()) digest += '\n补充备注：' + $('passiveText').value.trim();
     y = textBlock('已有神脉能力', digest, y, e0.canSwitch ? '神阶五及以上按 ' + e0.init + ' 结算' : '当前神阶及以下可用', 80);
+
+    /* 已掌握神术 */
+    if (SEL_SP.length) {
+      var spRows = SEL_SP.slice(0, 30).map(function (x) {
+        return [x.name, x.tier || '—', x.group || '—', x.cost || '—', SRC_LABEL[x.src] || '自定'];
+      });
+      y = sectionTitle('已掌握神术', y, '共 ' + SEL_SP.length + ' 条' + (SEL_SP.length > 30 ? '，卡面列前 30 条' : ''));
+      y = table(PAD, y, W - PAD * 2, [
+        { label: '神术', w: 2.4 }, { label: '神阶', w: 1.1 }, { label: '领域', w: 2.7 },
+        { label: '神力消耗', w: 1.5 }, { label: '归属', w: 1.6 }
+      ], spRows);
+    }
     y = textBlock('背景与备注', $('notes').value, y, '');
 
     /* 页脚 */
@@ -935,5 +1147,6 @@
   }
   syncLineage();
   renderAbilities();
+  renderSpells();
   paint();
 })();

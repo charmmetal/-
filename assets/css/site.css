@@ -472,3 +472,27 @@ table.paper .sum{background:rgba(183,138,79,.1);font-family:var(--serif);font-si
   .ref-block .paper{min-width:0}
   .ref-block td,.ref-block th{padding:6px 4px}
 }
+
+/* ===== 已掌握神术 ===== */
+.sp-grant{margin-top:14px;border-left:3px solid var(--bronze-2);background:rgba(141,99,51,.05);padding:12px 16px;font-size:13px;line-height:1.95;color:var(--sub)}
+.sp-grant b{color:var(--ink);font-weight:500}
+.sp-grant .g-line{display:block}
+.sp-grant .g-none{color:var(--sub)}
+.sp-list{margin-top:16px;border:1px solid var(--line);background:var(--paper-2);max-height:320px;overflow:auto}
+.sp-row{display:flex;gap:12px;align-items:flex-start;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.sp-row:last-child{border-bottom:0}
+.sp-row:hover{background:rgba(141,99,51,.05)}
+.sp-row input{margin-top:4px;flex:none;accent-color:var(--bronze)}
+.sp-row .sp-nm{font-family:var(--serif);font-size:14.5px;color:var(--ink);flex:none;min-width:96px}
+.sp-row .sp-tx{font-size:12.6px;line-height:1.75;color:var(--sub)}
+.sp-row.on{background:rgba(141,99,51,.09)}
+.sp-chosen{margin-top:16px}
+.sp-grp{margin-bottom:14px}
+.sp-grp-h{font-size:12px;letter-spacing:.14em;color:var(--bronze);border-bottom:1px solid var(--line);padding-bottom:6px;margin-bottom:8px}
+.sp-item{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);background:#fbf7ee;margin-bottom:8px;font-size:13px}
+.sp-item .n{font-family:var(--serif);font-size:14px;color:var(--ink)}
+.sp-item .m{color:var(--sub);font-size:12.4px}
+.sp-item input.cost{width:96px;border:1px solid var(--line);background:#fff;padding:4px 8px;font-size:12.4px;color:var(--ink);outline:none}
+.sp-item button{margin-left:auto;border:0;background:none;color:var(--bronze);font-size:12.4px;cursor:pointer;padding:4px 6px}
+.sp-item button:hover{text-decoration:underline}
+.sp-empty{font-size:13px;color:var(--sub);padding:10px 0}

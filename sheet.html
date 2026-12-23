@@ -283,6 +283,30 @@
           </div>
         </section>
 
+        <!-- ===== 已掌握神术 ===== -->
+        <section class="sec" id="s-spells">
+          <h2>已掌握神术<span class="r">可选录入，按神脉条文给出可习得范围</span></h2>
+          <div class="sp-grant" id="spGrant"></div>
+          <div class="row g4" style="margin-top:16px">
+            <div class="f"><label>领域</label><select id="spGroup"></select></div>
+            <div class="f"><label>神阶</label><select id="spTier"></select></div>
+            <div class="f"><label>归属</label><select id="spSrc">
+              <option value="init">初始神脉</option>
+              <option value="sw">转脉神脉</option>
+              <option value="custom">自定</option>
+            </select></div>
+            <div class="f"><label>&nbsp;</label><div class="static" id="spCount">未录入</div></div>
+          </div>
+          <div class="sp-list" id="spList"></div>
+          <div class="sp-chosen" id="spChosen"></div>
+          <div class="row g4" style="margin-top:16px">
+            <div class="f"><label>自定神术名</label><input id="spCustomName" placeholder="法表之外的条目"></div>
+            <div class="f"><label>神力消耗</label><input id="spCustomCost" placeholder="如 10 或 10Σ"></div>
+            <div class="f"><label>&nbsp;</label><button class="btn ghost" id="spAddCustom" type="button" style="width:100%">添加自定神术</button></div>
+          </div>
+          <p class="sub-note">条文写明“拥有学习某领域神术”的，对应领域会在上方标出“条文提及”；未标出的领域同样可选，由引导者裁定。转脉后神阶九至五习得的神术保留，神阶四及以下按来脉条文新增，故归属区分“初始神脉”与“转脉神脉”。神力消耗按条文或引导者裁定手填，仅作记录与导出。</p>
+        </section>
+
         <!-- ===== 备注 ===== -->
         <section class="sec" id="s-notes" style="margin-bottom:0">
           <h2>背景与备注<span class="r">代币、物品、人际关系、剧情钩子</span></h2>
@@ -333,6 +357,7 @@
 </footer>
 
 <script src="assets/js/data-lineages.js"></script>
+<script src="assets/js/data-spells.js"></script>
 <script src="assets/js/sheet.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
